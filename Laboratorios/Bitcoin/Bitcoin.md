@@ -38,6 +38,9 @@ docker run -d --name bitcoind-regtest ruimarinho/bitcoin-core -regtest=1 -server
 ```
 
 > ¿Qué hacen los parámetros `-regtest=1` y `-server=1`?
+*`-regtest=1` activa la red de pruebas local separada de la red real, donde se pueden generar bloques bajo demanda  
+`-server=1` habilita el servidor JSON-RPC de `bictoind` para que otras herramientas puedan comunicarse con él*
+
 
 El parámetro `-fallbackfee` fija una comisión por defecto para las transacciones: en una red real la comisión se estima a partir de la actividad reciente de la red, pero en nuestra `regtest` local, recién creada, todavía no hay datos suficientes para hacer esa estimación.
 
@@ -54,6 +57,7 @@ docker exec -u bitcoin bitcoind-regtest bitcoin-cli -regtest getblockchaininfo
 ```
 
 > En el resultado anterior, ¿Cuántos bloques tiene la cadena? ¿Por qué?
+*De momento 0 bloques, porque todavía no se ha minado ninguno, puede que porque tampoco se ha realizado ninguna transacción*
 
 Para no repetir `docker exec -u bitcoin bitcoind-regtest bitcoin-cli` en cada comando, puedes definir un alias en la terminal (sólo dura mientras la terminal esté abierta):
 
@@ -90,8 +94,10 @@ bitcoin-cli getaddressinfo $ADDR
 ```
 
 > ¿Qué campo contiene la clave pública?
+*El campo `pubkey` es el que contiene la clave pública*
 
 > ¿Qué campo contiene el resultado de aplicar funciones resumen a la clave pública?
+*El campo `witness_program` es el que contiene el resultado de aplicar funciones resumen a la clave pública*
 
 Vamos a comprobar manualmente que esa dirección realmente se obtiene aplicando un resumen hash a la clave pública. Sustituye `PUBKEY` por el valor del campo `pubkey` obtenido arriba:
 
@@ -100,6 +106,8 @@ echo -n "PUBKEY" | xxd -r -p | openssl dgst -sha256 -binary | openssl dgst -rmd1
 ```
 
 > ¿Coincide el resultado con el campo `witness_program` de `getaddressinfo`? ¿Qué pasaría con la dirección si cambiase un solo carácter de la clave pública?
+*Sí coincide el resultado. Si cambiase aunque fuera mínimamente la clave pública, la dirección pública, que es un valor derivado de la clave pública, cambiaría totalmente*
+
 
 Tus claves privadas nunca deberían salir de tu monedero. Por defecto, un monedero de Bitcoin Core es un monedero "HD" (jerárquico determinista): a partir de una única clave privada maestra se derivan todas las direcciones. Para verla (**Sólo en este entorno de pruebas, nunca en un monedero real**):
 
@@ -108,6 +116,7 @@ bitcoin-cli listdescriptors true
 ```
 
 > En el campo `desc`, ¿Qué parte corresponde a la clave privada maestra (empieza por `tprv`)? Si alguien obtiene esa clave, ¿Qué puede hacer con los fondos asociados a todas las direcciones del monedero?
+*La clave privada maestra es la que empezando por tprv acaba justo antes de /44. Con esta clave se puede realizar cualquier operación con los fondos vinculados al monedero*
 
 ## Mineria y prueba de trabajo
 
@@ -118,6 +127,7 @@ bitcoin-cli generatetoaddress 101 $ADDR
 ```
 
 > ¿Por qué pedimos 101 bloques en vez de 1 (Pista: `bitcoin-cli getbalance`, y busca información sobre el "periodo de madurez" de las recompensas de minado)?
+*Las recompensas de minería son transacciones coinbase y tienen un periodo de madurez de 100 bloques: no se pueden gastar hasta que haya pasado ese tiempo. Al minar 101 bloques, la recompensa del primero ya tiene suficientes confirmaciones para aparecer como saldo disponible en getbalance; las recompensas más recientes todavía no están maduras.*
 
 Comprueba el saldo del monedero:
 
@@ -133,12 +143,17 @@ bitcoin-cli getblock $HASH_BLOCK
 ```
 
 > ¿Qué campo contiene el hash del bloque anterior (`previousblockhash`)? ¿Para qué sirve este campo?
+*Es el valor del resumen del bloque anterior y sirve para calcular el resumen (hash) del bloque actual*
+
 
 > ¿Qué campo contiene el `nonce`? ¿Para qué se usa en la prueba de trabajo?
+*El valor `nonce` es el parámetor que el minero va ajustando para probar hashes distintos hasta encontrar aquel que cumple la prueba de trabajo*
 
 > ¿Qué campos reflejan la dificultad de minado (`bits`, `difficulty`)? ¿Por qué en `regtest` la dificultad es tan baja?
+*El campo `bits` codifica de forma compacta el target, que es el límite que debe quedar por debajo del hash del bloque.`difficulty` expresa la dificultad de encontrar un hash válido. En `regtest` se emplea un target muy permisisvo para que los hashes de prueba se puedan generar rápidamente*
 
 Siguiendo el campo `previousblockhash` de bloque en bloque, ¿A qué bloque se llega al final? Puedes automatizar el recorrido con un script, o hacerlo a mano varias veces.
+*Siguiendo la cadena de hashes del bloque anterior se llegaría hasta el hash del primer bloque de la blockchain*
 
 ## Transacciones y UTXOs
 
@@ -162,6 +177,7 @@ bitcoin-cli getmempoolentry $TXID
 ```
 
 > ¿Qué pasaría si, antes de confirmar esta transacción, intentásemos gastar las mismas monedas en otra transacción diferente (Doble gasto)? ¿Quién lo evita en una red real, donde sí hay varios mineros compitiendo?
+*Si se intenta gastar de nuevo una cantidad que ya está en proceso de confirmación, se señalarlá el conflicto y se impedirá que haya un **doble gasto**. En la red, los nodos validan los bloques y la prueba de trabajo determina qué cadena válida prevalece, la transacción incluida primero en la cadena aceptada consume esas UTXO; la otra quedará invalidada.*
 
 Mina un bloque para confirmar la transacción:
 
@@ -183,10 +199,14 @@ bitcoin-cli getrawtransaction $TXID true $HASH_BLOCK
 ```
 
 > ¿Cuántas entradas (`vin`) y cuántas salidas (`vout`) tiene la transacción?
+*Tiene una entrada `vin` y dos salidas `vout`.*
 
 > Una de las salidas va a `$ADDR_2`. ¿A qué dirección va la otra salida, y qué representa?
+*La otra salida suele ir a una dirección de cambio nueva, controlada por el mismo monedero. Representa la parte de la UTXO que no se envía a `$ADDR_2`, descontando la comisión; no tiene por qué volver a `$ADDR`*
+
 
 > Calcula la diferencia entre el valor total de las entradas y el valor total de las salidas. ¿A qué corresponde esa diferencia?
+*La diferencia entre el valor total de las entradas y el de las salidas es la comisión (fee) de la transacción, que qeuda para el minero que incluya la transacción en un bloque*
 
 Una UTXO (Unspent Transaction Output, o salida de transacción no gastada) es la cantidad de bitcoin que queda disponible tras una transacción y que aún no se ha gastado. El saldo de una billetera no es un número único en una cuenta, sino la suma de todas las UTXO asociadas a sus direcciones.
 
@@ -242,8 +262,10 @@ alias bitcoin-cli="docker exec -u bitcoin bitcoind-explorer bitcoin-cli -regtest
 Después visita el explorador en <http://localhost:3002>.
 
 > Busca en el explorador un bloque y una transacción que hayas creado. ¿Coincide la información con la que obtenías mediante `bitcoin-cli`?
+*Sí*
 
 > Navega hacia atrás, bloque a bloque, hasta llegar al bloque de altura 0. ¿Cómo se llama ese bloque especial?
+*Se trata del bloque génesis, el inicial, de toda la cadena Bitcoin*
 
 ![Bitcoin explorer](bitcoin_explorer_inicio.png)
 
