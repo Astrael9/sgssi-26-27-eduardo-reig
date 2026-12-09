@@ -74,7 +74,7 @@ Al trabajar con Cron, si el comando que tiene que ejecutar Cron es muy largo o l
 Realizar las copias de seguridad en la misma máquina en la que está la información que deseamos preservar no es una buena idea. Lo mejor es realizar las copias en una máquina remota: usa la máquina remota de Google Cloud para hacer las copias de seguridad en ella mediante el protocolo SSH. Recrea los ejercicios de la primera sección sobre rsync, pero haz las copias de seguridad en el servidor remoto Google Cloud mediante SSH. 
 
 > ¿En qué cambia el comando rsync sobre SSH? 
-*Ahora el destino tiene en cuenta el usuario y la dirección if de la máquina remota*
+*Ahora el destino tiene en cuenta el usuario y la dirección ip de la máquina remota*
 
 ```bash
 rsync -avz origen/ usuario@servidor_remoto:/ruta/destino/
