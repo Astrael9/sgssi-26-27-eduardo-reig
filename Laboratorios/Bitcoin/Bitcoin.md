@@ -206,7 +206,7 @@ bitcoin-cli getrawtransaction $TXID true $HASH_BLOCK
 
 
 > Calcula la diferencia entre el valor total de las entradas y el valor total de las salidas. ¿A qué corresponde esa diferencia?
-*La diferencia entre el valor total de las entradas y el de las salidas es la comisión (fee) de la transacción, que qeuda para el minero que incluya la transacción en un bloque*
+*La diferencia entre el valor total de las entradas y el de las salidas es la comisión (fee) de la transacción, que queda para el minero que incluya la transacción en un bloque*
 
 Una UTXO (Unspent Transaction Output, o salida de transacción no gastada) es la cantidad de bitcoin que queda disponible tras una transacción y que aún no se ha gastado. El saldo de una billetera no es un número único en una cuenta, sino la suma de todas las UTXO asociadas a sus direcciones.
 
