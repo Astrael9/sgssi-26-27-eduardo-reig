@@ -168,6 +168,7 @@ Visita <http://127.0.0.1:5000/> y detén el contenedor con `Ctrl+C`.
  #Para instalar las dependencias
  COPY requirements.txt .
  RUN python -m pip install --no-cache-dir -r requirements.txt
+ COPY app.py .
  ```
 
 > ¿Qué usuario ejecuta la aplicación dentro del contenedor?  
