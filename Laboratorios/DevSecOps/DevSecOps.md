@@ -91,7 +91,7 @@ python -m pytest
 > *En la prueba se comprueba que la respuesta del servidor al cliente sea correcta (código http 200) y que el mensaje enviado sea el esperado*
 
 > ¿Por qué instalamos las dependencias en un entorno virtual?  
-> *Para aislar los paquetes del proyecto de los del sistema y evitar así conflictos de versiones entre proyectos*
+> Para aislar los paquetes del proyecto de los del sistema y evitar así conflictos de versiones entre proyectos.
 
 > ¿Qué diferencia hay entre las dependencias de la aplicación y las herramientas de desarrollo?  
 > *Las dependencias de la aplicación son módulos de código que forman parte del programa que se está desarrollando, mientras que las herramientas de desarrollo son programas que automatizan y simplifican flujos de trabajo durante la programación y ejecución, como el análisis de código y las pruebas*
@@ -118,6 +118,7 @@ Si una herramienta informa de hallazgos, lee el detalle, identifica el archivo o
 >- Deserialización insegura
 >- Criptografía o aleatoriedad débil: algoritmos obsoletos (MD5, SHA1)
 >- Configuracione, rutas y secretos
+>
 > *No puede descartar:*
 >- Vulnerabilidades en tiempo de ejecución
 >- Vulnerabilidades en dependencias de terceros
