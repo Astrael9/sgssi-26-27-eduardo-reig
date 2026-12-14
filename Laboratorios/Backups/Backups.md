@@ -67,6 +67,29 @@ rsync -av /var/tmp/Backups/fechamañana .
 
 * Crea un script Cron que realice una copia de seguridad incremental de la carpeta `Seguridad` cada día a las 12 del mediodía. Cada copia se deberá realizar en una carpeta distinta, cuyo nombre será la fecha del día que se hizo la respectiva copia. 
 
+```bash
+# Para introducir una nueva entrada en crontab (m:h Md M Wd )
+echo "0 12 * * *  /home/edu/backup.sh" | crontab -
+
+# El fichero /home/edu/backup.sh:
+#!/usr/bin/env bash
+ORIGEN="/home/edu/Desktop/Seguridad"
+BASE="/home/edu/Backups/CronTest"
+HOY="$(date +%F)"
+DESTINO="$BASE/$HOY"
+ULTIMA="$BASE/ultima"
+
+mkdir -p "$BASE"
+
+if [ -e "$ULTIMA" ]; then
+    rsync -av --link-dest="$ULTIMA" "$ORIGEN"/ "$DESTINO"/
+else
+    rsync -av "$ORIGEN"/ "$DESTINO"/
+fi
+
+ln -sfn "$DESTINO" "$ULTIMA"
+```
+
 Al trabajar con Cron, si el comando que tiene que ejecutar Cron es muy largo o la tarea está compuesta por varios comandos a la vez, es muy común crear un Shell Script que es el que es ejecutado por Cron. 
 
 ## Copias de seguridad remotas
